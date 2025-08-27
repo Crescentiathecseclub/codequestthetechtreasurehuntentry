@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Treasure Hunt — Entry Page</title>
+  <style>
+    :root{
+      --bg1: #0b0f17;
+      --bg2: #091526;
+      --accent: #ff3b6b;
+      --accent2: #00e6a8;
+      --muted: #9aa7b2;
+      --glass: rgba(255,255,255,0.04);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{
+      background: linear-gradient(180deg,var(--bg1),var(--bg2));
+      color:#e6eef3;
+      -webkit-font-smoothing:antialiased;
+      line-height:1.4;
+      overflow-x:hidden;
+    }
+    .hero{min-height:140vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 20px 200px;}
+    .glitch{font-size:clamp(36px,7vw,84px);font-weight:800;letter-spacing:6px;text-transform:uppercase;position:relative;color:#fff;margin:12px 0 6px;cursor:pointer;}
+    .glitch::before,.glitch::after{content:attr(data-text);position:absolute;left:0;top:0;width:100%;height:100%;opacity:0.9;mix-blend-mode:screen;clip-path:polygon(0 0,100% 0,100% 50%,0 50%)}
+    .glitch::before{color:var(--accent);transform:translate(4px,-2px);animation:glitchTop 2.5s infinite ease-in-out}
+    .glitch::after{color:var(--accent2);transform:translate(-6px,3px);animation:glitchBottom 3s infinite ease-in-out}
+    @keyframes glitchTop{0%{transform:translate(4px,-2px)}20%{transform:translate(-8px,-6px)}40%{transform:translate(6px,2px)}60%{transform:translate(-4px,4px)}80%{transform:translate(9px,-3px)}100%{transform:translate(4px,-2px)}}
+    @keyframes glitchBottom{0%{transform:translate(-6px,3px)}20%{transform:translate(6px,6px)}40%{transform:translate(-5px,-2px)}60%{transform:translate(5px,-5px)}80%{transform:translate(-8px,3px)}100%{transform:translate(-6px,3px)}}
+    .sub{color:var(--muted);max-width:760px;text-align:center;margin-bottom:24px;font-size:18px}
+    .console{width:min(980px,92%);background:linear-gradient(180deg,rgba(0,0,0,0.4),rgba(255,255,255,0.02));border-radius:12px;padding:18px 20px;font-family:ui-monospace,monospace;color:#cfefff;box-shadow:0 8px 30px rgba(2,8,23,0.6), inset 0 1px 0 rgba(255,255,255,0.02)}
+    .log{opacity:0.9;font-size:13px;line-height:1.6}
+    .log .error{color:var(--accent)}
+    .log .warn{color:#ffb86b}
+    .level-bubble{display:inline-block;margin-top:12px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.03);font-weight:600}
+    .pop-area{position:relative;margin-top:22px;height:160px}
+    .err-pop{position:absolute;background:var(--glass);border:1px solid rgba(255,255,255,0.04);padding:10px 12px;border-radius:8px;font-size:13px;cursor:pointer;user-select:none;box-shadow:0 6px 20px rgba(0,0,0,0.4)}
+    .controls{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;display:flex;gap:12px;padding:12px;background:rgba(6,10,18,0.6);border-radius:999px;backdrop-filter:blur(6px);box-shadow:0 8px 30px rgba(2,8,23,0.6);opacity:0;pointer-events:none;transition:all .35s ease;z-index:40}
+    .controls.visible{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+    .controls button{padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:#fff;font-weight:700;cursor:pointer;font-size:15px}
+    .btn-stop{background:linear-gradient(90deg,var(--accent),#ff8aa9);border:none}
+    #timer{position:fixed;right:18px;top:18px;background:rgba(0,0,0,0.5);padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);font-family:ui-monospace,monospace;font-weight:700;z-index:60;display:none}
+    .modal{position:fixed;inset:0;background:linear-gradient(180deg,rgba(2,6,12,0.8),rgba(3,8,18,0.95));display:flex;align-items:center;justify-content:center;z-index:900;padding:20px;display:none}
+    .modal .card{width:100%;max-width:560px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.04);padding:26px;border-radius:12px;text-align:center}
+    .modal h2{margin:0 0 10px}
+    .modal input[type=text]{width:100%;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:#fff;font-size:16px}
+    .modal .actions{margin-top:16px;display:flex;gap:10px;justify-content:center}
+    .modal .actions button{padding:10px 14px;border-radius:8px;border:none;cursor:pointer}
+    .hint-link{margin-top:8px;font-size:14px;color:var(--accent2);cursor:pointer;text-decoration:underline}
+    .hint-text{margin-top:6px;font-size:14px;color:var(--muted);display:none}
+    .win-banner{position:fixed;left:50%;top:40%;transform:translate(-50%,-40%);background:linear-gradient(90deg,#05132b, rgba(0,0,0,0.6));padding:18px 22px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);display:none;z-index:999}
+  </style>
+</head>
+<body>
+
+  <div id="timer">00:00.00</div>
+
+  <main class="hero">
+    <div class="glitch" id="glitchText" data-text="SYSTEM CORRUPTED">SYSTEM CORRUPTED</div>
+    <div class="sub">Warning: Core file integrity compromised. <span class="level-bubble" id="levelBubble">Level: 01</span></div>
+    <div class="console" id="console">
+      <div class="log"><span class="error">[ERR]</span> 0x00A3 — corrupted header detected.</div>
+      <div class="log"><span class="warn">[WARN]</span> 0x0F9 — rollback available: <em>partial</em>.</div>
+      <div class="log">[INFO] Boot sequence: halted at stage <strong>gamma</strong>.</div>
+      <div id="liveLogs"></div>
+      <div class="pop-area" id="popArea" aria-hidden="true"></div>
+    </div>
+    <p style="margin-top:28px;color:var(--muted);max-width:760px;text-align:center">Scroll down and find the controls at the bottom.</p>
+    <section style="margin-top:40px;max-width:900px;text-align:left;color:var(--muted)">
+      <h3 style="color:#fff;margin-bottom:6px">Detected artifacts</h3>
+      <p>Click floating error boxes to increase the Level (just for fun).</p>
+      <div style="height:900px;display:block"></div>
+    </section>
+  </main>
+
+  <div class="controls" id="controls">
+    <button id="startBtn">Start</button>
+    <button class="btn-stop" id="stopBtn">Stop</button>
+  </div>
+
+  <div class="modal" id="passwordModal">
+    <div class="card">
+      <h2>AUTHENTICATION REQUIRED</h2>
+      <p>Enter the 9-character system key.</p>
+      <form id="pwdForm">
+        <input type="text" id="pwdInput" maxlength="9" placeholder="Enter key" autocomplete="off" />
+        <div class="hint-link" id="hintLink">Need a hint?</div>
+        <div class="hint-text" id="hintText"><a href="https://codequestthetechtreasurehunt.netlify.app/" target="_blank">Click here!(Complete all the levels to get the key)</a></div>
+        <div class="actions">
+          <button type="submit" id="submitPwd">Submit</button>
+          <button type="button" id="closePwd">Close</button>
+        </div>
+      </form>
+      <p id="pwdMsg" style="margin-top:10px;color:#ff6b6b;display:none"></p>
+    </div>
+  </div>
+
+  <div class="win-banner" id="winBanner">
+    <strong>CONGRATULATIONS — YOU'VE WON!</strong>
+    <div id="finalTime" style="margin-top:8px;font-family:ui-monospace,monospace"></div>
+  </div>
+
+  <script>
+    const CORRECT_PASSWORD = 'HCFD4B1A7';
+
+    const timerEl=document.getElementById('timer');
+    let timerInterval=null,startTime=null,elapsed=0,timerRunning=false,timerStartedByStop=false;
+
+    function formatTime(ms){const totalCentis=Math.floor(ms/10);const centis=totalCentis%100;const totalSeconds=Math.floor(totalCentis/100);const secs=totalSeconds%60;const mins=Math.floor(totalSeconds/60);return String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0')+'.'+String(centis).padStart(2,'0')}
+    function updateTimerDisplay(){timerEl.textContent=formatTime(elapsed)}
+    function startTimer(){if(timerRunning)return;timerEl.style.display='block';startTime=Date.now()-elapsed;timerInterval=setInterval(()=>{elapsed=Date.now()-startTime;updateTimerDisplay()},30);timerRunning=true}
+    function stopTimer(){if(!timerRunning)return;clearInterval(timerInterval);timerRunning=false}
+
+    const controls=document.getElementById('controls'),startBtn=document.getElementById('startBtn'),stopBtn=document.getElementById('stopBtn'),modal=document.getElementById('passwordModal'),pwdForm=document.getElementById('pwdForm'),pwdInput=document.getElementById('pwdInput'),closePwd=document.getElementById('closePwd'),pwdMsg=document.getElementById('pwdMsg'),winBanner=document.getElementById('winBanner'),finalTime=document.getElementById('finalTime');
+
+    startBtn.addEventListener('click',()=>{startBtn.animate([{transform:'scale(1)'},{transform:'scale(0.96)'},{transform:'scale(1)'}],{duration:200})});
+    stopBtn.addEventListener('click',()=>{modal.style.display='flex';pwdMsg.style.display='none';pwdInput.value='';pwdInput.focus();if(!timerStartedByStop){startTimer();timerStartedByStop=true}});
+    closePwd.addEventListener('click',()=>{modal.style.display='none'});
+
+    pwdForm.addEventListener('submit',(e)=>{e.preventDefault();const val=pwdInput.value.trim();if(val.length!==9){pwdMsg.style.display='block';pwdMsg.style.color='#ffb86b';pwdMsg.textContent='Key must be exactly 9 characters.';pwdInput.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:300});return;}if(val.toLowerCase()===CORRECT_PASSWORD.toLowerCase()){stopTimer();modal.style.display='none';finalTime.textContent='Your time: '+formatTime(elapsed);winBanner.style.display='block';winBanner.animate([{transform:'translateY(-40px)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:600,easing:'cubic-bezier(.2,.8,.2,1)'})}else{pwdMsg.style.display='block';pwdMsg.style.color='#ff6b6b';pwdMsg.textContent='ACCESS DENIED — incorrect key.';pwdInput.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:300})}});
+
+    window.addEventListener('scroll',()=>{if(window.scrollY>50){controls.classList.add('visible')}else{controls.classList.remove('visible')}});
+
+    const popArea=document.getElementById('popArea'),levelBubble=document.getElementById('levelBubble');let level=1;function spawnError(){const el=document.createElement('div');el.className='err-pop';el.textContent=['ERR','GLT','0x4F','BAD','CHK'][Math.floor(Math.random()*5)]+' • '+Math.random().toString(36).slice(2,6);const rect=popArea.getBoundingClientRect();const w=Math.max(80,Math.min(180,80+Math.random()*120));el.style.width=w+'px';el.style.left=Math.random()*(rect.width-w)+'px';el.style.top=Math.random()*(rect.height-40)+'px';popArea.appendChild(el);el.addEventListener('click',()=>{level=Math.min(99,level+1);levelBubble.textContent='Level: '+String(level).padStart(2,'0');el.animate([{transform:'scale(1)'},{transform:'scale(.6)',opacity:0}],{duration:400}).onfinish=()=>el.remove()});setTimeout(()=>{if(el.parentNode)el.remove()},8000+Math.random()*4000)}
+    for(let i=0;i<6;i++)setTimeout(spawnError,i*350);setInterval(spawnError,2200+Math.random()*1800);
+
+    const liveLogs=document.getElementById('liveLogs'),messages=['rebuilding cache','verifying checksums','isolating fragment','reclaiming sectors','entropy low','stack overflow near 0xA3'];setInterval(()=>{const m=messages[Math.floor(Math.random()*messages.length)];const div=document.createElement('div');div.className='log';div.innerHTML=`[DBG] ${m} <span style="color:var(--muted)">(${new Date().toLocaleTimeString()})</span>`;liveLogs.prepend(div);while(liveLogs.children.length>6)liveLogs.lastChild.remove()},2500);
+
+    window.addEventListener('keydown',(e)=>{if(e.key==='Escape'){if(modal.style.display==='flex')modal.style.display='none'}});
+
+    // Hint toggle
+    document.getElementById('hintLink').addEventListener('click',()=>{
+      const hint=document.getElementById('hintText');
+      hint.style.display=hint.style.display==='block'?'none':'block';
+    });
+  </script>
+
+</body>
+</html>
